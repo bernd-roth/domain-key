@@ -1,0 +1,45 @@
+# Domain Key
+
+Domain Key generates a repeatable password from the current website, its master passphrase, and its length and special-character settings. It can remember a different passphrase for each website in your Chrome profile.
+
+## Install
+
+1. If using the ZIP, extract it to a folder you can keep.
+2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Open Chrome's Extensions menu and pin **Domain Key** for easy access.
+
+To update an existing unpacked installation, keep the extension in the same folder and click **Reload** on its card at `chrome://extensions`.
+
+## Use on a website
+
+1. Open the site's sign-up or change-password page. For an existing account, use the site's normal password-change or reset process to set the generated password once.
+2. Open **Domain Key** from the toolbar and check the displayed website. Enter a long, unique master passphrase, ideally several randomly chosen words. Enter this phrase only in the extension.
+3. Choose 8–18 characters. Fresh installations start at 18. Upgrades from version 1.0 keep the 16-character fallback because that version omitted records for sites using its default. Every password includes uppercase letters, lowercase letters, and digits. **Include special characters** guarantees at least one of `!@#$%&*?-`. You can turn it off for sites that accept only letters and numbers.
+4. Click **Generate password**, then **Fill password field** or **Copy**. Save the account password with the website. Fill works on secure pages and targets a focused password field or the only editable password field on the main page. For embedded forms or a confirmation field, **Copy** lets you paste into each field.
+5. On your next visit, open the extension on the same hostname and generate again. With **Save passphrase for this website** selected, it recalls that site's phrase and settings even after a Chrome restart. Enter your username as usual.
+
+Saving is selected by default. Clearing the checkbox immediately removes that website’s saved phrase and keeps its length and special-character settings. Generating with the box selected saves the phrase currently in the popup. Version 1.0 kept the phrase in session memory only. After upgrading, enter it once for each site you want to save. Anyone using your unlocked Chrome profile can open the extension and use or reveal a saved phrase. **Copy** places the generated password on the system clipboard.
+
+## Export and restore all websites
+
+1. Click **Backups** in the extension. Enter and confirm a separate, long backup passphrase.
+2. Click **Export all websites** to download an encrypted JSON file. It contains each recorded website, its settings, and its saved phrase if present. Keep the backup passphrase somewhere you can retrieve it.
+3. To use the file in another Chrome profile, install Domain Key, open **Backups → Restore a backup**, choose the file, enter its backup passphrase and click **Restore websites**. Existing site records in the destination profile are skipped.
+
+The export covers sites known to this extension. If you previously used version 1.0 with the default settings, visit those sites and generate once to include them.
+
+## Reproducing a password
+
+- `www.some-domain-name.com` and `some-domain-name.com` use the same site key. The suffix stays in the key, so `some-domain-name.net` gets a different password. Other subdomains, including `login.some-domain-name.com`, get their own passwords. Use the same displayed website at registration and sign-in.
+- Paths, query strings, and ports are ignored. Accounts on the same site with the same phrase and settings receive the same password.
+- Your exact passphrase, including capitalization and spaces, matters. Changing the phrase, length, or symbol setting gives a different password. The website keeps its current password until you change it there.
+- Keep a backup before uninstalling or moving to a new device. If a phrase is lost and you have no backup, use the website's account recovery process.
+
+## Implementation
+
+Password derivation uses Web Crypto PBKDF2-HMAC-SHA-256 with 600,000 iterations. Its salt is a versioned encoding of the site and rules. HMAC-SHA-256 expands the derived key into a deterministic byte stream. Rejection sampling produces passwords with the selected length and required character classes.
+
+The extension encrypts each saved phrase with AES-256-GCM using a non-extractable Web Crypto key held in the extension's IndexedDB. Its local settings and site names are readable in the Chrome profile. The profile can use the key automatically. Exports encrypt the entire site list with AES-256-GCM, using a fresh salt and a key derived from the backup passphrase with PBKDF2-HMAC-SHA-256 at 600,000 iterations. The extension works offline.
+
+Run `node --test` from this folder with Node.js 22 or newer to check password compatibility, formatting and backup encryption.

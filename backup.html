@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups · Domain Key</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="backup.css">
+  <script type="module" src="backup.mjs"></script>
+</head>
+<body>
+  <header><img src="icons/key48.png" width="32" height="32" alt=""><h1>Domain Key</h1></header>
+  <main>
+    <h2>Export all websites</h2>
+    <p>Download an encrypted file with every saved website, its password settings and any saved master passphrase.</p>
+    <form id="export" autocomplete="off">
+      <fieldset>
+        <label for="phrase">Backup passphrase</label>
+        <input id="phrase" type="password" required autocomplete="new-password" aria-describedby="hint">
+        <p id="hint" class="hint">Choose a long phrase and keep it somewhere safe. You’ll need it to restore this file.</p>
+        <label for="confirm">Confirm backup passphrase</label>
+        <input id="confirm" type="password" required autocomplete="new-password">
+        <button class="primary" type="submit">Export all websites</button>
+      </fieldset>
+    </form>
+    <p id="export-status" role="status"></p>
+    <details>
+      <summary>Restore a backup</summary>
+      <p>Add websites from a Domain Key backup to this profile. Sites already saved here will be skipped.</p>
+      <form id="restore" autocomplete="off">
+        <fieldset>
+          <label for="file">Backup file</label>
+          <input id="file" type="file" accept=".json,application/json" required>
+          <label for="unlock">Backup passphrase</label>
+          <input id="unlock" type="password" required autocomplete="off">
+          <button type="submit">Restore websites</button>
+        </fieldset>
+      </form>
+      <p id="restore-status" role="status"></p>
+    </details>
+  </main>
+</body>
+</html>

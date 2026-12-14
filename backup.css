@@ -1,0 +1,11 @@
+body { width: auto; max-width: 550px; margin: 32px auto; }
+main { padding-top: 20px; }
+h2 { font-size: 23px; margin: 0; line-height: 1.25; }
+p { color: #435d56; }
+fieldset { display: grid; gap: 5px; }
+fieldset input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #8a9e97; }
+fieldset button { margin-top: 8px; padding: 8px; }
+fieldset label:not(:first-child) { margin-top: 6px; }
+details { border-top: 1px solid #dfe5df; margin-top: 22px; padding-top: 16px; }
+summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+[role="status"]:empty { margin: 0; }

@@ -15,7 +15,7 @@ To update an existing unpacked installation, keep the extension in the same fold
 
 1. Open the site's sign-up or change-password page. For an existing account, use the site's normal password-change or reset process to set the generated password once.
 2. Open **Domain Key** from the toolbar and check the displayed website. Enter a long, unique master passphrase, ideally several randomly chosen words. Enter this phrase only in the extension.
-3. Choose 8–18 characters. Fresh installations start at 18. Upgrades from version 1.0 keep the 16-character fallback because that version omitted records for sites using its default. Every password includes uppercase letters, lowercase letters, and digits. **Include special characters** guarantees at least one of `!@#$%&*?-`. You can turn it off for sites that accept only letters and numbers.
+3. Choose 8–18 characters. The extension preselects 18 unless the site has a saved length. To reproduce a password created with the version 1.0 default, select 16. Every password includes uppercase letters, lowercase letters, and digits. **Include special characters** guarantees at least one of `!@#$%&*?-`. You can turn it off for sites that accept only letters and numbers.
 4. Click **Generate password**, then **Fill password field** or **Copy**. Save the account password with the website. Fill works on secure pages and targets a focused password field or the only editable password field on the main page. For embedded forms or a confirmation field, **Copy** lets you paste into each field.
 5. On your next visit, open the extension on the same hostname and generate again. With **Save passphrase for this website** selected, it recalls that site's phrase and settings even after a Chrome restart. Enter your username as usual.
 
@@ -27,7 +27,7 @@ Saving is selected by default. Clearing the checkbox immediately removes that we
 2. Click **Export all websites** to download an encrypted JSON file. It contains each recorded website, its settings, and its saved phrase if present. Keep the backup passphrase somewhere you can retrieve it.
 3. To use the file in another Chrome profile, install Domain Key, open **Backups → Restore a backup**, choose the file, enter its backup passphrase and click **Restore websites**. Existing site records in the destination profile are skipped.
 
-The export covers sites known to this extension. If you previously used version 1.0 with the default settings, visit those sites and generate once to include them.
+The export covers sites known to this extension. If you previously used version 1.0 with the default settings, visit those sites, select 16 characters, and generate once to include them.
 
 ## Reproducing a password
 

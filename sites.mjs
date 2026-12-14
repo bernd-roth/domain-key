@@ -48,9 +48,9 @@ async function readRecord(site, record) {
 
 export async function loadSite(site) {
   const key = prefix + site;
-  const data = await chrome.storage.local.get([key, "defaultLength"]);
+  const data = await chrome.storage.local.get(key);
   const record = data[key];
-  if (!record) return { length: data.defaultLength === 18 ? 18 : 16, symbols: true, remember: true };
+  if (!record) return { length: 18, symbols: true, remember: true };
   return { ...await readRecord(site, record), remember: record.secret !== null };
 }
 

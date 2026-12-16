@@ -2,6 +2,7 @@ import { validRules } from "./generator.mjs";
 import { seal, unseal } from "./encryption.mjs";
 
 const prefix = "rules:";
+const defaultKey = "default-passphrase";
 const writeLock = "domain-key-site-writes";
 let keyPromise;
 
@@ -47,11 +48,30 @@ async function readRecord(site, record) {
 }
 
 export async function loadSite(site) {
-  const key = prefix + site;
-  const data = await chrome.storage.local.get(key);
-  const record = data[key];
-  if (!record) return { length: 18, symbols: true, remember: true };
-  return { ...await readRecord(site, record), remember: record.secret !== null };
+  const data = await chrome.storage.local.get(site ? [prefix + site, defaultKey] : defaultKey);
+  const record = site && data[prefix + site];
+  const saved = record ? await readRecord(site, record) : { length: 18, symbols: true, passphrase: null };
+  const remember = record?.secret !== null;
+  const hasDefault = Object.hasOwn(data, defaultKey);
+  const fromDefault = hasDefault && remember && saved.passphrase === null;
+  if (fromDefault) {
+    try {
+      saved.passphrase = await unseal(await profileKey(), defaultKey, data[defaultKey]);
+    } catch {
+      return { ...saved, remember, hasDefault, defaultError: "Could not read the default passphrase. Enter it again and choose Save as default." };
+    }
+  }
+  return { ...saved, remember, hasDefault, fromDefault };
+}
+
+export async function saveDefaultPassphrase(passphrase) {
+  if (!passphrase.trim()) throw new Error("Enter a master passphrase first.");
+  const encrypted = await seal(await profileKey(), defaultKey, passphrase);
+  await chrome.storage.local.set({ [defaultKey]: encrypted });
+}
+
+export async function forgetDefaultPassphrase() {
+  await chrome.storage.local.remove(defaultKey);
 }
 
 async function makeRecord(site, rules, passphrase) {
@@ -68,7 +88,7 @@ export async function forgetPassphrase(site) {
   const key = prefix + site;
   await navigator.locks.request(writeLock, async () => {
     const record = (await chrome.storage.local.get(key))[key];
-    if (record) await chrome.storage.local.set({ [key]: { length: record.length, symbols: record.symbols, secret: null } });
+    await chrome.storage.local.set({ [key]: { length: record?.length ?? 18, symbols: record?.symbols ?? true, secret: null } });
   });
 }
 

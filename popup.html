@@ -26,20 +26,26 @@
             autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">
           <button type="button" class="reveal" id="reveal-master" aria-label="Show master passphrase">Show</button>
         </div>
-        <p id="hint" class="hint">Use a long, unique phrase. Enter it only here.</p>
-        <label class="check remember"><input type="checkbox" id="remember" checked> Save passphrase for this website</label>
-        <div class="rules">
-          <div class="length">
-            <label for="length">Length</label>
-            <select id="length">
-              <option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
-              <option>13</option><option>14</option><option>15</option><option>16</option>
-              <option>17</option><option selected>18</option>
-            </select>
-          </div>
-          <label class="check"><input type="checkbox" id="symbols" checked> Include special characters</label>
+        <p id="hint" class="hint">Save a default to prefill this field on other websites.</p>
+        <div class="default-actions">
+          <button type="button" id="save-default">Save as default</button>
+          <button type="button" id="forget-default" hidden>Forget default</button>
         </div>
-        <button id="generate" class="primary" type="submit">Generate password</button>
+        <fieldset id="site-controls" disabled aria-label="Website password settings">
+          <label class="check remember"><input type="checkbox" id="remember" checked> Save passphrase for this website</label>
+          <div class="rules">
+            <div class="length">
+              <label for="length">Length</label>
+              <select id="length">
+                <option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+                <option>13</option><option>14</option><option>15</option><option>16</option>
+                <option>17</option><option selected>18</option>
+              </select>
+            </div>
+            <label class="check"><input type="checkbox" id="symbols" checked> Include special characters</label>
+          </div>
+          <button id="generate" class="primary" type="submit">Generate password</button>
+        </fieldset>
       </fieldset>
     </form>
     <section id="result" hidden aria-label="Generated password">

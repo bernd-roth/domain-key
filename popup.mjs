@@ -1,11 +1,14 @@
 import { generatePassword, siteFromUrl } from "./generator.mjs";
 import { fillPassword } from "./fill.mjs";
-import { loadSite, saveSite, forgetPassphrase } from "./sites.mjs";
+import { loadSite, saveSite, forgetPassphrase, saveDefaultPassphrase, forgetDefaultPassphrase } from "./sites.mjs";
 
 const byId = id => document.getElementById(id);
 const form = byId("form");
 const controls = byId("controls");
 const master = byId("master");
+const hint = byId("hint");
+const defaultHint = hint.textContent;
+const forgetDefault = byId("forget-default");
 const remember = byId("remember");
 const length = byId("length");
 const symbols = byId("symbols");
@@ -36,24 +39,69 @@ function clearResult() {
   status.textContent = "";
 }
 
+function displayPassphrase(saved) {
+  showSecret(master, false, "master passphrase");
+  master.value = saved.passphrase ?? "";
+  hint.textContent = defaultHint;
+  forgetDefault.hidden = !saved.hasDefault;
+  if (saved.defaultError) {
+    status.textContent = saved.defaultError;
+  } else if (master.value) {
+    hint.textContent = saved.fromDefault ? "Prefilled with your default master passphrase." : "Prefilled with the passphrase saved for this website.";
+  }
+}
+
 async function initialize() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url) throw new Error("Open a website and click the Domain Key toolbar icon.");
   try {
-    ({ site, origin } = siteFromUrl(tab.url));
+    ({ site, origin } = siteFromUrl(tab?.url));
   } catch {
-    throw new Error("Open a website and click the Domain Key toolbar icon.");
+    status.textContent = "Open a website to generate its password.";
   }
-  tabId = tab.id;
-  byId("site").textContent = site;
+  tabId = tab?.id;
+  byId("site").textContent = site || "No website selected";
   const saved = await loadSite(site);
   length.value = String(saved.length);
   symbols.checked = saved.symbols;
-  master.value = saved.passphrase ?? "";
+  displayPassphrase(saved);
   remember.checked = saved.remember;
+  byId("site-controls").disabled = !site;
   controls.disabled = false;
-  (master.value ? generate : master).focus();
+  (site && master.value ? generate : master).focus();
 }
+
+master.addEventListener("input", () => {
+  hint.textContent = defaultHint;
+});
+
+byId("save-default").addEventListener("click", async () => {
+  controls.disabled = true;
+  try {
+    await saveDefaultPassphrase(master.value);
+    forgetDefault.hidden = false;
+    status.textContent = "Default passphrase saved in this Chrome profile.";
+  } catch (error) {
+    status.textContent = error.message || "Could not save the default passphrase.";
+  } finally {
+    controls.disabled = false;
+  }
+});
+
+forgetDefault.addEventListener("click", async () => {
+  controls.disabled = true;
+  try {
+    await forgetDefaultPassphrase();
+    forgetDefault.hidden = true;
+    master.value = "";
+    clearResult();
+    displayPassphrase(await loadSite(site));
+    status.textContent = "Default passphrase removed.";
+  } catch {
+    status.textContent = "Could not remove the default passphrase. Please try again.";
+  } finally {
+    controls.disabled = false;
+  }
+});
 
 for (const field of [master, length, symbols]) field.addEventListener("input", clearResult);
 remember.addEventListener("change", async () => {
@@ -73,7 +121,7 @@ remember.addEventListener("change", async () => {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (controls.disabled) return;
+  if (controls.disabled || !site) return;
   clearResult();
   controls.disabled = true;
   generate.textContent = "Generating…";

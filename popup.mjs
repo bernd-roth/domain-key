@@ -67,7 +67,11 @@ async function initialize() {
   remember.checked = saved.remember;
   byId("site-controls").disabled = !site;
   controls.disabled = false;
-  (site && master.value ? generate : master).focus();
+  if (site && master.value) {
+    await generateSitePassword({ saveSettings: saved.fromDefault });
+  } else {
+    master.focus();
+  }
 }
 
 master.addEventListener("input", () => {
@@ -119,8 +123,7 @@ remember.addEventListener("change", async () => {
   }
 });
 
-form.addEventListener("submit", async event => {
-  event.preventDefault();
+async function generateSitePassword({ saveSettings }) {
   if (controls.disabled || !site) return;
   clearResult();
   controls.disabled = true;
@@ -129,7 +132,7 @@ form.addEventListener("submit", async event => {
   try {
     if (!master.value.trim()) throw new Error("Enter a master passphrase.");
     const derived = await generatePassword(master.value, site, rules);
-    await saveSite(site, rules, remember.checked ? master.value : null);
+    if (saveSettings) await saveSite(site, rules, remember.checked ? master.value : null);
     password.value = derived;
     result.hidden = false;
     status.textContent = remember.checked ? "Password ready. Passphrase saved for this website." : "Password ready.";
@@ -140,6 +143,11 @@ form.addEventListener("submit", async event => {
     generate.textContent = "Generate password";
     controls.disabled = false;
   }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  generateSitePassword({ saveSettings: true });
 });
 
 byId("copy").addEventListener("click", async () => {
@@ -149,7 +157,9 @@ byId("copy").addEventListener("click", async () => {
   } catch {
     password.focus();
     password.select();
-    status.textContent = "Use Show, select the password, and copy it manually.";
+    status.textContent = password.type === "password"
+      ? "Use Show, select the password, and copy it manually."
+      : "Site password selected. Copy it manually.";
   }
 });
 

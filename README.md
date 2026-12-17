@@ -26,10 +26,10 @@ To replace the default, enter a new phrase and click **Save as default** again. 
 ## Use on a website
 
 1. Open the site's sign-up or change-password page. For an existing account, use the site's normal password-change or reset process to set the generated password once.
-2. Open **Domain Key** from the toolbar and check the displayed website. Use the prefilled master passphrase or enter one for this site.
+2. Open **Domain Key** from the toolbar and check the displayed website. With a saved site passphrase or default, the popup automatically generates the site password and shows it as masked characters. You can fill or copy it while masked. Choose **Show** to read it and **Hide** to mask it again.
 3. Choose 8–18 characters. The extension preselects 18 unless the site has a saved length. To reproduce a password created with the version 1.0 default, select 16. Every password includes uppercase letters, lowercase letters, and digits. **Include special characters** guarantees at least one of `!@#$%&*?-`. You can turn it off for sites that accept only letters and numbers.
-4. Click **Generate password**, then **Fill password field** or **Copy**. Save the account password with the website. Fill works on secure pages and targets a focused password field or the only editable password field on the main page. For embedded forms or a confirmation field, **Copy** lets you paste into each field.
-5. On your next visit, open the extension on the same hostname and generate again. With **Save passphrase for this website** selected, it recalls that site's phrase and settings even after a Chrome restart. Enter your username as usual.
+4. If the master passphrase field is empty, enter your phrase and press **Enter**. If you change the length or symbol setting, click **Generate password** to apply it.
+5. Choose **Fill password field** or **Copy** to use the displayed password. Fill targets a focused password field or the only editable password field on the main page of a secure site. For embedded forms or a confirmation field, use **Copy** and paste. The website saves the password when you submit its sign-up or change-password form.
 
 **Save passphrase for this website** starts checked. Generating with it checked saves the phrase currently in the popup for that site. Clearing it removes the site's saved phrase immediately. **Copy** places the generated site password on the system clipboard.
 

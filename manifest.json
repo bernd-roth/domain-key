@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Domain Key",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "minimum_chrome_version": "102",
   "description": "Generate site passwords, remember each website’s passphrase, and export your saved sites in an encrypted backup.",
   "options_ui": { "page": "backup.html", "open_in_tab": true },
